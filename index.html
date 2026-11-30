@@ -226,6 +226,25 @@ section{padding:80px 24px;border-top:1px solid var(--gold-line)}
   transition:opacity .15s;
 }
 .wl-form button:hover{opacity:.82}
+.wl-btn{
+  display:inline-block;
+  font:600 12px/1 var(--display);
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:#000;
+  background:var(--gold);
+  border-radius:999px;
+  padding:16px 34px;
+  text-decoration:none;
+  transition:opacity .15s;
+}
+.wl-btn:hover{opacity:.82}
+.wl-addr{
+  font:300 14px/1.5 var(--text);
+  color:var(--muted);
+  margin-top:16px;
+}
+.wl-addr a{color:var(--gold);text-decoration:underline}
 .wl-thanks{
   font:italic 400 20px/1.4 var(--feel);
   color:var(--gold-hi);
@@ -446,12 +465,11 @@ footer{
   <div class="in">
     <div class="open-tag">Launching 8 March 2027</div>
     <h2>Be first in.</h2>
-    <p class="sub">Leave your email and we'll let you know when we're launching.</p>
-    <form class="wl-form" id="wl-form">
-      <input type="email" placeholder="Your email address" required autocomplete="email">
-      <button type="submit">Notify me</button>
-    </form>
-    <p class="wl-thanks" id="wl-thanks">You're on the list. We'll be in touch.</p>
+    <p class="sub">Email us and we'll let you know when we're launching.</p>
+    <div class="wl-form">
+      <a class="wl-btn" href="mailto:hello@mirrorballing.com?subject=Notify%20me%20when%20Mirrorballing%20launches">Get in touch</a>
+    </div>
+    <p class="wl-addr">Or email <a href="mailto:hello@mirrorballing.com">hello@mirrorballing.com</a></p>
   </div>
 </section>
 
@@ -583,12 +601,6 @@ cv.addEventListener("touchend",onUp);
   tick();setInterval(tick,1000);
 })();
 
-// ── Waitlist form ──
-document.getElementById('wl-form').addEventListener('submit',function(e){
-  e.preventDefault();
-  this.style.display='none';
-  document.getElementById('wl-thanks').style.display='block';
-});
 
 </script>
 
