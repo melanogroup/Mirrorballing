@@ -574,9 +574,34 @@ function onDown(e){dragging=true;dragX=e.touches?e.touches[0].clientX:e.clientX;
 function onMove(e){if(!dragging)return;const mx=e.touches?e.touches[0].clientX:e.clientX,my=e.touches?e.touches[0].clientY:e.clientY;yaw+=(mx-dragX)*.006;pitch+=(my-dragY)*.004;pitch=Math.max(-1.1,Math.min(1.1,pitch));dragX=mx;dragY=my;}
 function onUp(){dragging=false;}
 cv.addEventListener("mousedown",onDown);cv.addEventListener("mousemove",onMove);window.addEventListener("mouseup",onUp);
-cv.addEventListener("touchstart",e=>{e.preventDefault();onDown(e)},{passive:false});
-cv.addEventListener("touchmove",e=>{e.preventDefault();onMove(e)},{passive:false});
-cv.addEventListener("touchend",onUp);
+// Touch: the ball turns first; once it can't tilt any further, the same swipe scrolls the page.
+let tX=0,tY=0,vel=0,lastT=0,coast=0;
+function stopCoast(){if(coast){cancelAnimationFrame(coast);coast=0;}}
+cv.addEventListener("touchstart",e=>{
+  if(e.touches.length!==1)return;
+  stopCoast();e.preventDefault();
+  tX=e.touches[0].clientX;tY=e.touches[0].clientY;vel=0;lastT=performance.now();dragging=true;
+},{passive:false});
+cv.addEventListener("touchmove",e=>{
+  if(!dragging||e.touches.length!==1)return;
+  e.preventDefault();
+  const mx=e.touches[0].clientX,my=e.touches[0].clientY,dx=mx-tX,dy=my-tY;
+  tX=mx;tY=my;
+  yaw+=dx*.006;
+  const want=pitch+dy*.004,got=Math.max(-1.1,Math.min(1.1,want));
+  const left=(want-got)/.004; // swipe distance the ball couldn't use
+  pitch=got;
+  const now=performance.now(),dt=Math.max(1,now-lastT);lastT=now;
+  if(Math.abs(left)>0.5){window.scrollBy({top:-left,behavior:"instant"});vel=-left/dt;}else{vel=0;}
+},{passive:false});
+cv.addEventListener("touchend",()=>{
+  dragging=false;
+  if(Math.abs(vel)<0.05)return;
+  let v=vel,prev=performance.now(); // gentle momentum, like a normal page swipe
+  const step=t=>{const dt=t-prev;prev=t;window.scrollBy({top:v*dt,behavior:"instant"});v*=Math.pow(.95,dt/16);coast=Math.abs(v)>0.02?requestAnimationFrame(step):0;};
+  coast=requestAnimationFrame(step);
+});
+cv.addEventListener("touchcancel",()=>{dragging=false;});
 })();
 
 // ── Countdown to 8 March 2027 (00:00 AEDT = UTC+11) ──
